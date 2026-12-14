@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repo
+        uses: actions/checkout@v4
+
+      - name: Descomprimir el mod
+        run: unzip -q letras-fuera.zip -d proyecto
+
+      - name: Instalar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.12
+
+      - name: Compilar el mod
+        run: |
+          cd "$(dirname "$(find proyecto -name settings.gradle | head -1)")"
+          gradle build --no-daemon
+
+      - name: Subir el mod compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: letras-fuera
+          path: |
+            proyecto/**/build/libs/*.jar
+            !proyecto/**/build/libs/*-sources.jar
+          if-no-files-found: error
